@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Grille & Diffuser Selector</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  
+  * { font-family: 'Inter', sans-serif; }
+  
+  body {
+    background: #f1f5f9;
+    color: #334155;
+    min-height: 100vh;
+  }
+  
+  .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+  }
+  
+  .card-elevated {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+  }
+  
+  .input-field {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #1e293b;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  
+  .input-field:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    background: #ffffff;
+  }
+  
+  .input-field::placeholder {
+    color: #94a3b8;
+  }
+  
+  select.input-field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  }
+  
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+    transform: translateY(-1px);
+  }
+  
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+  
+  .btn-secondary {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    color: #475569;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+  }
+  
+  .btn-secondary:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+  }
+  
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  
+  .result-row:last-child {
+    border-bottom: none;
+  }
+  
+  .result-label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  
+  .result-value {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  
+  .result-value.highlight { color: #059669; }
+  .result-value.warning { color: #d97706; }
+  .result-value.danger { color: #dc2626; }
+  .result-value.blue { color: #2563eb; }
+  
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  
+  .section-title .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3b82f6;
+    display: inline-block;
+  }
+  
+  .section-title .dot.green { background: #10b981; }
+  .section-title .dot.purple { background: #8b5cf6; }
+  .section-title .dot.orange { background: #f59e0b; }
+  
+  .unit-select {
+    background: #f0f7ff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 10px 32px 10px 12px;
+    color: #1e40af;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%231e40af' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    transition: border-color 0.2s;
+  }
+  
+  .unit-select:focus {
+    border-color: #3b82f6;
+  }
+  
+  .grille-info-card {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #166534;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1.5;
+  }
+  
+  .grille-info-card .icon {
+    background: #dcfce7;
+    color: #16a34a;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+    font-weight: 700;
+  }
+  
+  .status-ok { color: #16a34a; }
+  .status-warn { color: #d97706; }
+  .status-err { color: #dc2626; }
+  
+  .notification {
+    background: linear-gradient(135deg, #eff6ff, #f0f7ff);
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13px;
+    color: #1e40af;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  
+  .badge-blue { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+  .badge-green { background: #dcfce7; color: #16a34a; border: 1px solid #86efac; }
+  .badge-amber { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+  .badge-purple { background: #ede9fe; color: #7c3aed; border: 1px solid #c4b5fd; }
+  
+  .reset-btn {
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+  }
+  
+  .reset-btn:hover { color: #475569; }
+  
+  .summary-stat {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  
+  .summary-stat:hover {
+    background: #f0f7ff;
+    border-color: #bfdbfe;
+  }
+  
+  .summary-stat .stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.2;
+  }
+  
+  .summary-stat .stat-unit {
+    font-size: 12px;
+    font-weight: 500;
+    color: #94a3b8;
+    margin-left: 2px;
+  }
+  
+  .summary-stat .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 4px;
+  }
+  
+  .divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 12px 0;
+  }
+  
+  @media (max-width: 1023px) {
+    .main-grid { grid-template-columns: 1fr !important; }
+  }
+  
+  .fade-in {
+    animation: fadeIn 0.35s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    opacity: 0.5;
+  }
+  
+  .chart-container {
+    position: relative;
+    width: 100%;
+    height: 220px;
+  }
+</style>
+</head>
+<body class="p-4 md:p-6 lg:p-8">
+
+<div class="max-w-[1440px] mx-auto">
+  <!-- Header -->
+  <div class="mb-6">
+    <div class="flex items-center gap-3 mb-2">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/25">
+        <svg width="20" height="20" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </div>
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold text-slate-800">Air Grille & Diffuser Selector</h1>
+        <p class="text-sm text-slate-400 mt-0.5">Estimate neck size, face velocity, free area & NC level from airflow data</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification -->
+  <div class="notification flex items-start gap-3">
+    <svg width="16" height="16" fill="none" stroke="#2563eb" stroke-width="2" viewBox="0 0 24 24" class="mt-0.5 flex-shrink-0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    <span>Select grille type and airflow unit, then estimate neck size, face velocity, free area %, and noise criterion for a given airflow. Results are based on typical published manufacturer performance data.</span>
+  </div>
+
+  <!-- Top Actions -->
+  <div class="flex gap-3 mb-5">
+    <button class="btn-secondary flex-1" onclick="saveCalculation()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+      Save Calculation
+    </button>
+    <button class="btn-secondary flex-1" onclick="exportPDF()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+      Export PDF
+    </button>
+    <button class="btn-secondary flex-1" onclick="resetAll()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+      Reset All
+    </button>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="main-grid grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT PANEL: Inputs (col-span-5) -->
+    <div class="lg:col-span-5 space-y-5">
+      <div class="card p-5">
+        <div class="section-title"><span class="dot"></span> Room & Airflow Inputs</div>
+
+        <!-- Airflow with Unit Selector -->
+        <div class="mb-4">
+          <label class="flex justify-between items-center mb-2">
+            <span class="text-sm font-semibold text-slate-600">Room Airflow</span>
+          </label>
+          <div class="flex gap-2">
+            <input type="number" id="roomAirflow" class="input-field flex-1" value="100" min="1" step="1" oninput="autoCalc()">
+            <select id="airflowUnit" class="unit-select w-36 flex-shrink-0" onchange="convertAndCalc()">
+              <option value="ls">L/s</option>
+              <option value="cfm">CFM</option>
+              <option value="m3h">m³/h</option>
+              <option value="ft3min">ft³/min</option>
+              <option value="acmh">ACHM</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Number of Grilles -->
+        <div class="mb-4">
+          <label class="flex justify-between items-center mb-2">
+            <span class="text-sm font-semibold text-slate-600">Number of Grilles in Room</span>
+          </label>
+          <input type="number" id="numGrilles" class="input-field" value="2" min="1" max="50" step="1" oninput="autoCalc()">
+        </div>
+
+        <!-- Ceiling Height -->
+        <div class="mb-4">
+          <label class="flex justify-between items-center mb-2">
+            <span class="text-sm font-semibold text-slate-600">Ceiling Height</span>
+          </label>
+          <div class="flex gap-2">
+            <input type="number" id="ceilingHeight" class="input-field flex-1" value="3" min="1" max="15" step="0.1" oninput="autoCalc()">
+            <select id="heightUnit" class="unit-select w-28 flex-shrink-0" onchange="autoCalc()">
+              <option value="m">Meters</option>
+              <option value="ft">Feet</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grille Type Selection -->
+      <div class="card p-5">
+        <div class="section-title"><span class="dot green"></span> Grille / Diffuser Type</div>
+        
+        <select id="grilleType" class="input-field mb-1" onchange="updateGrilleInfo()">
+          <option value="VHS">🔹 VHS — Vertical Opposed-Blade (VHS)</option>
+          <option value="HOS">🔹 HOS — Horizontal Opposed-Blade (HOS)</option>
+          <option value="OED">🔹 OED — 4-Way Linear Diffuser</option>
+          <option value="CSD">🔹 CSD — Circular Supply Diffuser</option>
+          <option value="LDS">🔹 LDS — Linear Slot Diffuser</option>
+          <option value="JSD">🔹 JSD — Jet Slot Diffuser</option>
+          <option value="RCD">🔹 RCD — Return Ceiling Diffuser</option>
+        </select>
+        
+        <div class="grille-info-card" id="grilleInfo">
+          <div class="icon">V</div>
+          <span><strong>Vertical Opposed-Blade (VHS)</strong> — Vertical 2-way supply · ceiling/wall</span>
+        </div>
+      </div>
+
+      <!-- Type Configuration -->
+      <div class="card p-5">
+        <div class="section-title flex justify-between items-center">
+          <span>Type Configuration</span>
+          <button class="reset-btn" onclick="resetDefaults()">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23,4 23,10 17,10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+            RESET
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-500 mb-1.5 block">Free Area Coeff (Cd)</label>
+            <input type="number" id="freeAreaCoeff" class="input-field" value="0.78" min="0.1" max="1" step="0.01" oninput="autoCalc()">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500 mb-1.5 block">Max Face Vel (m/s)</label>
+            <input type="number" id="maxFaceVel" class="input-field" value="3" min="0.5" max="10" step="0.1" oninput="autoCalc()">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500 mb-1.5 block">Min Face Vel (m/s)</label>
+            <input type="number" id="minFaceVel" class="input-field" value="1" min="0.1" max="5" step="0.1" oninput="autoCalc()">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500 mb-1.5 block">Max Aspect Ratio</label>
+            <input type="number" id="maxAspect" class="input-field" value="4" min="1" max="10" step="0.5" oninput="autoCalc()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Select Button -->
+      <button class="btn-primary" onclick="calculate()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
+        Calculate Grille Size
+      </button>
+
+      <!-- Grille Sizing Summary -->
+      <div class="card p-5 fade-in" id="summaryPanel" style="display:none;">
+        <div class="section-title"><span class="dot orange"></span> Grille Sizing Summary</div>
+        <div class="grid grid-cols-2 gap-3" id="summaryGrid">
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Results (col-span-7) -->
+    <div class="lg:col-span-7 space-y-5">
+      <!-- Grille Selection Results -->
+      <div class="card-elevated p-5">
+        <div class="section-title flex justify-between items-center mb-1">
+          <span><span class="dot"></span> Grille Selection Results</span>
+          <span class="badge badge-blue" id="resultBadge">VHS</span>
+        </div>
+
+        <div id="resultsContainer" class="fade-in">
+          <div class="result-row">
+            <span class="result-label">Flow per Grille</span>
+            <span class="result-value blue" id="resFlow">50.0 L/s</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Flow per Grille (SI)</span>
+            <span class="result-value" id="resFlowSI">0.050 m³/s</span>
+          </div>
+          <div class="divider"></div>
+          <div class="result-row">
+            <span class="result-label">Recommended Neck Size</span>
+            <span class="result-value" id="resNeck">200 × 150 mm</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Neck Area (An)</span>
+            <span class="result-value" id="resNeckArea">0.0300 m² (300 cm²)</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Free Area % (Cd × 100)</span>
+            <span class="result-value highlight" id="resFreePct">78.0% (Cd = 0.78)</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Free Area (Ak = An × Cd)</span>
+            <span class="result-value" id="resFreeArea">0.0234 m²</span>
+          </div>
+          <div class="divider"></div>
+          <div class="result-row">
+            <span class="result-label">Face Velocity (vf)</span>
+            <span class="result-value highlight" id="resFaceVel">2.14 m/s (421 FPM)</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Neck / Surface Velocity</span>
+            <span class="result-value" id="resNeckVel">1.67 m/s (328 FPM)</span>
+          </div>
+          <div class="divider"></div>
+          <div class="result-row">
+            <span class="result-label">Estimated Throw (T50)</span>
+            <span class="result-value" id="resThrow">0.59 m (to 50 FPM terminal)</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Estimated NC Level</span>
+            <span class="result-value warning" id="resNC">NC-23 (est.)</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Aspect Ratio Check</span>
+            <span class="result-value highlight" id="resAspect">1.33:1 ✓</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Velocity Status</span>
+            <span class="result-value" id="resVelStatus" style="color:#16a34a">✓ Within limits</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual Select -->
+      <div class="card p-5">
+        <div class="section-title"><span class="dot purple"></span> Manual Select — Enter Custom Neck Size</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-500 mb-1.5 block">Neck Width W (mm)</label>
+            <input type="number" id="manualWidth" class="input-field" value="300" min="50" max="1200" step="10" oninput="autoCalc()">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500 mb-1.5 block">Neck Height H (mm)</label>
+            <input type="number" id="manualHeight" class="input-field" value="200" min="50" max="1200" step="10" oninput="autoCalc()">
+          </div>
+        </div>
+        <div class="flex gap-2 mt-3">
+          <button class="btn-secondary flex-1 text-xs" onclick="applyPreset(200,150)">200×150</button>
+          <button class="btn-secondary flex-1 text-xs" onclick="applyPreset(300,200)">300×200</button>
+          <button class="btn-secondary flex-1 text-xs" onclick="applyPreset(400,200)">400×200</button>
+          <button class="btn-secondary flex-1 text-xs" onclick="applyPreset(400,300)">400×300</button>
+          <button class="btn-secondary flex-1 text-xs" onclick="applyPreset(600,300)">600×300</button>
+          <button class="btn-secondary flex-1 text-xs" onclick="applyPreset(600,600)">600×600</button>
+        </div>
+      </div>
+
+      <!-- Performance Chart -->
+      <div class="card p-5" id="chartPanel" style="display:none;">
+        <div class="section-title"><span class="dot green"></span> Performance Overview</div>
+        <canvas id="perfChart" style="width:100%;height:220px;"></canvas>
+      </div>
+
+      <!-- Unit Conversion Reference -->
+      <div class="card p-5">
+        <div class="section-title"><span class="dot purple"></span> Unit Conversion Reference</div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs" id="unitRef">
+          <div class="bg-slate-50 rounded-lg p-2.5 text-center">
+            <div class="font-bold text-slate-700">1 L/s</div>
+            <div class="text-slate-400">= 2.119 CFM</div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-2.5 text-center">
+            <div class="font-bold text-slate-700">1 CFM</div>
+            <div class="text-slate-400">= 0.472 L/s</div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-2.5 text-center">
+            <div class="font-bold text-slate-700">1 m³/h</div>
+            <div class="text-slate-400">= 0.278 L/s</div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-2.5 text-center">
+            <div class="font-bold text-slate-700">1 m³/s</div>
+            <div class="text-slate-400">= 1000 L/s</div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-2.5 text-center">
+            <div class="font-bold text-slate-700">1 m/s</div>
+            <div class="text-slate-400">= 196.85 FPM</div>
+          </div>
+          <div class="bg-slate-50 rounded-lg p-2.5 text-center">
+            <div class="font-bold text-slate-700">1 m</div>
+            <div class="text-slate-400">= 3.281 ft</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const grilleInfoData = {
+  VHS: { icon: 'V', name: 'Vertical Opposed-Blade (VHS)', desc: 'Vertical 2-way supply · ceiling/wall', cd: 0.78, maxVel: 3.0, minVel: 1.0, maxAspect: 4, throwCoeff: 0.055 },
+  HOS: { icon: 'H', name: 'Horizontal Opposed-Blade (HOS)', desc: 'Horizontal 2-way supply · ceiling/wall', cd: 0.75, maxVel: 2.5, minVel: 1.0, maxAspect: 3, throwCoeff: 0.052 },
+  OED: { icon: '4', name: '4-Way Linear Diffuser (OED)', desc: '4-way ceiling supply · square/rectangular', cd: 0.60, maxVel: 2.5, minVel: 0.8, maxAspect: 2, throwCoeff: 0.065 },
+  CSD: { icon: 'O', name: 'Circular Supply Diffuser (CSD)', desc: 'Round ceiling supply · 360° dispersion', cd: 0.55, maxVel: 3.0, minVel: 0.8, maxAspect: 1, throwCoeff: 0.070 },
+  LDS: { icon: 'L', name: 'Linear Slot Diffuser (LDS)', desc: 'Linear slot supply · ceiling/wall', cd: 0.82, maxVel: 4.0, minVel: 1.5, maxAspect: 10, throwCoeff: 0.048 },
+  JSD: { icon: 'J', name: 'Jet Slot Diffuser (JSD)', desc: 'High velocity jet supply · long throw', cd: 0.85, maxVel: 8.0, minVel: 2.0, maxAspect: 8, throwCoeff: 0.040 },
+  RCD: { icon: 'R', name: 'Return Ceiling Diffuser (RCD)', desc: 'Return air grille · ceiling/wall', cd: 0.70, maxVel: 2.0, minVel: 0.5, maxAspect: 4, throwCoeff: 0.050 }
+};
+
+function toFPM(ms) {
+  return (ms * 196.85).toFixed(0);
+}
+
+function toMS(fpm) {
+  return fpm / 196.85;
+}
+
+function toLsFromCFM(cfm) {
+  return cfm / 2.11888;
+}
+
+function toLsFromM3h(m3h) {
+  return m3h / 3.6;
+}
+
+function toLsFromFt3min(ft3min) {
+  return ft3min / 2.11888;
+}
+
+function toLsFromAcmh(acmh) {
+  return acmh / 3.6;
+}
+
+function getAirflowInLs(value, unit) {
+  switch(unit) {
+    case 'ls': return parseFloat(value);
+    case 'cfm': return toLsFromCFM(parseFloat(value));
+    case 'm3h': return toLsFromM3h(parseFloat(value));
+    case 'ft3min': return toLsFromFt3min(parseFloat(value));
+    case 'acmh': return toLsFromAcmh(parseFloat(value));
+    default: return parseFloat(value);
+  }
+}
+
+function getCeilingHeightInM(value, unit) {
+  if (unit === 'ft') return parseFloat(value) * 0.3048;
+  return parseFloat(value);
+}
+
+function formatFlow(valueLs, unit) {
+  switch(unit) {
+    case 'ls': return valueLs.toFixed(1) + ' L/s';
+    case 'cfm': return (valueLs * 2.11888).toFixed(1) + ' CFM';
+    case 'm3h': return (valueLs * 3.6).toFixed(1) + ' m³/h';
+    case 'ft3min': return (valueLs * 2.11888).toFixed(1) + ' ft³/min';
+    case 'acmh': return (valueLs * 3.6).toFixed(1) + ' ACHM';
+    default: return valueLs.toFixed(1) + ' L/s';
+  }
+}
+
+function estimateNC(flowLs, neckArea) {
+  const ncVal = Math.round(15 + 20 * Math.log10(flowLs + 0.1) - 5 * Math.log10(neckArea + 0.001));
+  return Math.max(10, Math.min(50, ncVal));
+}
+
+function estimateThrow(flowLs, neckArea, throwCoeff, ceilingH) {
+  const velocity = flowLs / 1000 / neckArea;
+  const throwDist = throwCoeff * velocity * Math.sqrt(neckArea) * (ceilingH / 3);
+  return Math.max(0.15, Math.min(throwDist, 15));
+}
+
+function updateGrilleInfo() {
+  const type = document.getElementById('grilleType').value;
+  const info = grilleInfoData[type];
+  document.getElementById('grilleInfo').innerHTML = `
+    <div class="icon">${info.icon}</div>
+    <span><strong>${info.name}</strong> — ${info.desc}</span>
+  `;
+  document.getElementById('resultBadge').textContent = type;
+  document.getElementById('resultBadge').className = 'badge badge-blue';
+  autoCalc();
+}
+
+function resetDefaults() {
+  const type = document.getElementById('grilleType').value;
+  const info = grilleInfoData[type];
+  document.getElementById('freeAreaCoeff').value = info.cd;
+  document.getElementById('maxFaceVel').value = info.maxVel;
+  document.getElementById('minFaceVel').value = info.minVel;
+  document.getElementById('maxAspect').value = info.maxAspect;
+  autoCalc();
+}
+
+function resetAll() {
+  document.getElementById('roomAirflow').value = 100;
+  document.getElementById('airflowUnit').value = 'ls';
+  document.getElementById('numGrilles').value = 2;
+  document.getElementById('ceilingHeight').value = 3;
+  document.getElementById('heightUnit').value = 'm';
+  document.getElementById('grilleType').value = 'VHS';
+  document.getElementById('manualWidth').value = 300;
+  document.getElementById('manualHeight').value = 200;
+  resetDefaults();
+  updateGrilleInfo();
+  calculate();
+}
+
+function applyPreset(w, h) {
+  document.getElementById('manualWidth').value = w;
+  document.getElementById('manualHeight').value = h;
+  autoCalc();
+}
+
+function convertAndCalc() {
+  // When unit changes, keep the displayed numeric value but recalculate internally
+  autoCalc();
+}
+
+function autoCalc() {
+  const type = document.getElementById('grilleType').value;
+  document.getElementById('resultBadge').textContent = type;
+}
+
+function calculate() {
+  const unit = document.getElementById('airflowUnit').value;
+  const heightUnit = document.getElementById('heightUnit').value;
+  
+  const roomAirflowLs = getAirflowInLs(document.getElementById('roomAirflow').value, unit);
+  const numGrilles = parseInt(document.getElementById('numGrilles').value) || 1;
+  const ceilingH = getCeilingHeightInM(document.getElementById('ceilingHeight').value, heightUnit);
+  const type = document.getElementById('grilleType').value;
+  const cd = parseFloat(document.getElementById('freeAreaCoeff').value) || 0.78;
+  const maxVel = parseFloat(document.getElementById('maxFaceVel').value) || 3;
+  const minVel = parseFloat(document.getElementById('minFaceVel').value) || 1;
+  const maxAspect = parseFloat(document.getElementById('maxAspect').value) || 4;
+
+  const flowPerGrille = roomAirflowLs / numGrilles;
+  const info = grilleInfoData[type];
+
+  let neckW = parseFloat(document.getElementById('manualWidth').value) || 300;
+  let neckH = parseFloat(document.getElementById('manualHeight').value) || 200;
+  
+  const neckArea = (neckW / 1000) * (neckH / 1000);
+  const freeArea = neckArea * cd;
+  
+  const faceVel = (flowPerGrille / 1000) / freeArea;
+  const neckVel = (flowPerGrille / 1000) / neckArea;
+  
+  const throwDist = estimateThrow(flowPerGrille, neckArea, info.throwCoeff, ceilingH);
+  const ncLevel = estimateNC(flowPerGrille, neckArea);
+  
+  const aspectRatio = Math.max(neckW, neckH) / Math.min(neckW, neckH);
+  const aspectOk = aspectRatio <= maxAspect;
+  
+  let velStatus = 'ok';
+  let velStatusText = '✓ Within limits';
+  let velClass = 'text-emerald-600';
+  
+  if (faceVel > maxVel) {
+    velStatus = 'error';
+    velStatusText = `✗ Exceeds max (${maxVel} m/s)`;
+    velClass = 'text-red-600';
+  } else if (faceVel < minVel) {
+    velStatus = 'warn';
+    velStatusText = `⚠ Below min (${minVel} m/s)`;
+    velClass = 'text-amber-600';
+  }
+  
+  // Update all results
+  document.getElementById('resFlow').textContent = formatFlow(flowPerGrille, unit);
+  document.getElementById('resFlowSI').textContent = `${(flowPerGrille / 1000).toFixed(4)} m³/s`;
+  document.getElementById('resNeck').textContent = `${neckW} × ${neckH} mm`;
+  document.getElementById('resNeckArea').textContent = `${neckArea.toFixed(4)} m² (${(neckArea * 10000).toFixed(0)} cm²)`;
+  document.getElementById('resFreePct').textContent = `${(cd * 100).toFixed(1)}% (Cd = ${cd.toFixed(2)})`;
+  document.getElementById('resFreeArea').textContent = `${freeArea.toFixed(4)} m²`;
+  
+  const faceVelEl = document.getElementById('resFaceVel');
+  faceVelEl.textContent = `${faceVel.toFixed(2)} m/s (${toFPM(faceVel)} FPM)`;
+  if (faceVel > maxVel) faceVelEl.className = 'result-value danger';
+  else if (faceVel < minVel) faceVelEl.className = 'result-value warning';
+  else faceVelEl.className = 'result-value highlight';
+  
+  document.getElementById('resNeckVel').textContent = `${neckVel.toFixed(2)} m/s (${toFPM(neckVel)} FPM)`;
+  document.getElementById('resThrow').textContent = `${throwDist.toFixed(2)} m (to 50 FPM terminal)`;
+  
+  const ncEl = document.getElementById('resNC');
+  ncEl.textContent = `NC-${ncLevel} (est.)`;
+  ncEl.className = `result-value ${ncLevel > 30 ? 'danger' : ncLevel > 25 ? 'warning' : 'highlight'}`;
+  
+  const aspectEl = document.getElementById('resAspect');
+  aspectEl.textContent = `${aspectRatio.toFixed(2)}:1 ${aspectOk ? '✓' : '✗'}`;
+  aspectEl.className = `result-value ${aspectOk ? 'highlight' : 'danger'}`;
+  
+  const velEl = document.getElementById('resVelStatus');
+  velEl.textContent = velStatusText;
+  velEl.className = `result-value ${velClass}`;
+
+  // Summary panel
+  const summaryPanel = document.getElementById('summaryPanel');
+  summaryPanel.style.display = 'block';
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="summary-stat">
+      <div class="stat-value">${flowPerGrille.toFixed(1)}<span class="stat-unit">${unit === 'ls' ? 'L/s' : unit === 'cfm' ? 'CFM' : unit === 'm3h' ? 'm³/h' : unit === 'ft3min' ? 'ft³/m' : 'ACHM'}</span></div>
+      <div class="stat-label">Flow / Grille</div>
+    </div>
+    <div class="summary-stat">
+      <div class="stat-value">${neckW}×${neckH}<span class="stat-unit">mm</span></div>
+      <div class="stat-label">Neck Size</div>
+    </div>
+    <div class="summary-stat">
+      <div class="stat-value ${velClass}">${faceVel.toFixed(2)}<span class="stat-unit">m/s</span></div>
+      <div class="stat-label">Face Velocity</div>
+    </div>
+    <div class="summary-stat">
+      <div class="stat-value ${ncLevel > 30 ? 'text-red-600' : ncLevel > 25 ? 'text-amber-600' : 'text-emerald-600'}">NC-${ncLevel}</div>
+      <div class="stat-label">NC Level (est.)</div>
+    </div>
+  `;
+
+  // Draw chart
+  drawChart(flowPerGrille, neckVel, faceVel, maxVel, minVel, unit);
+}
+
+function drawChart(flow, neckVel, faceVel, maxV, minV, unit) {
+  const panel = document.getElementById('chartPanel');
+  panel.style.display = 'block';
+  
+  const canvas = document.getElementById('perfChart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 220 * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = '220px';
+  ctx.scale(dpr, dpr);
+  
+  const W = rect.width;
+  const H = 220;
+  
+  ctx.clearRect(0, 0, W, H);
+  
+  const labels = ['Neck Vel', 'Face Vel', 'Min Limit', 'Max Limit'];
+  const values = [neckVel, faceVel, minV, maxV];
+  const colors = ['#3b82f6', faceVel > maxV ? '#ef4444' : faceVel < minV ? '#f59e0b' : '#10b981', '#f59e0b66', '#ef444466'];
+  const barWidth = Math.min(60, (W - 80) / labels.length * 0.6);
+  const gap = (W - 80 - labels.length * barWidth) / (labels.length - 1);
+  const maxVal = Math.max(...values) * 1.3;
+  
+  // Background grid
+  ctx.strokeStyle = '#f1f5f9';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = 25 + (H - 60) * (1 - i / 4);
+    ctx.beginPath();
+    ctx.moveTo(45, y);
+    ctx.lineTo(W - 10, y);
+    ctx.stroke();
+    
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '10px Inter';
+    ctx.textAlign = 'right';
+    ctx.fillText((maxVal * i / 4).toFixed(1), 41, y + 4);
+  }
+  
+  // Unit label
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '10px Inter';
+  ctx.textAlign = 'left';
+  ctx.fillText('m/s', 2, 18);
+  
+  labels.forEach((label, i) => {
+    const x = 55 + i * (barWidth + gap);
+    const barH = (values[i] / maxVal) * (H - 60);
+    const y = H - 35 - barH;
+    
+    // Bar shadow
+    ctx.fillStyle = colors[i] + '15';
+    ctx.beginPath();
+    ctx.roundRect(x + 2, y + 2, barWidth, barH, [6, 6, 2, 2]);
+    ctx.fill();
+    
+    // Bar gradient
+    const gradient = ctx.createLinearGradient(x, y, x, H - 35);
+    gradient.addColorStop(0, colors[i]);
+    gradient.addColorStop(1, colors[i] + '88');
+    ctx.fillStyle = gradient;
+    
+    ctx.beginPath();
+    ctx.roundRect(x, y, barWidth, barH, [6, 6, 2, 2]);
+    ctx.fill();
+    
+    // Value on top
+    ctx.fillStyle = colors[i];
+    ctx.font = 'bold 12px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText(values[i].toFixed(2), x + barWidth / 2, y - 8);
+    
+    // Label below
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px Inter';
+    ctx.fillText(label, x + barWidth / 2, H - 16);
+  });
+}
+
+function saveCalculation() {
+  const data = {
+    roomAirflow: document.getElementById('roomAirflow').value,
+    airflowUnit: document.getElementById('airflowUnit').value,
+    numGrilles: document.getElementById('numGrilles').value,
+    ceilingHeight: document.getElementById('ceilingHeight').value,
+    heightUnit: document.getElementById('heightUnit').value,
+    grilleType: document.getElementById('grilleType').value,
+    freeAreaCoeff: document.getElementById('freeAreaCoeff').value,
+    maxFaceVel: document.getElementById('maxFaceVel').value,
+    minFaceVel: document.getElementById('minFaceVel').value,
+    maxAspect: document.getElementById('maxAspect').value,
+    manualWidth: document.getElementById('manualWidth').value,
+    manualHeight: document.getElementById('manualHeight').value,
+    timestamp: new Date().toISOString()
+  };
+  
+  localStorage.setItem('grilleCalculation', JSON.stringify(data));
+  
+  // Visual feedback
+  const btn = event.target.closest('button');
+  const origHTML = btn.innerHTML;
+  btn.innerHTML = `<svg width="14" height="14" fill="none" stroke="#16a34a" stroke-width="2" viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg> Saved!`;
+  btn.style.borderColor = '#86efac';
+  btn.style.color = '#16a34a';
+  setTimeout(() => {
+    btn.innerHTML = origHTML;
+    btn.style.borderColor = '';
+    btn.style.color = '';
+  }, 1500);
+}
+
+function exportPDF() {
+  const unit = document.getElementById('airflowUnit').value;
+  const unitLabel = unit === 'ls' ? 'L/s' : unit === 'cfm' ? 'CFM' : unit === 'm3h' ? 'm³/h' : unit === 'ft3min' ? 'ft³/min' : 'ACHM';
+  
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(`
+    <!DOCTYPE html><html><head><title>Air Grille Calculation Report</title>
+    <style>
+      body{font-family:'Segoe UI',Arial,sans-serif;padding:40px;color:#1e293b;max-width:800px;margin:0 auto;}
+      h1{font-size:22px;color:#1e40af;border-bottom:2px solid #3b82f6;padding-bottom:10px;margin-bottom:5px;}
+      .subtitle{color:#64748b;font-size:13px;margin-bottom:25px;}
+      table{width:100%;border-collapse:collapse;margin-top:15px;}
+      td{padding:10px 12px;border-bottom:1px solid #e2e8f0;font-size:14px;}
+      tr:nth-child(even){background:#f8fafc;}
+      .label{font-weight:600;color:#475569;width:60%;}
+      .value{text-align:right;font-weight:600;color:#1e293b;}
+      .footer{margin-top:30px;padding-top:15px;border-top:1px solid #e2e8f0;font-size:11px;color:#94a3b8;}
+      .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;}
+      .badge-blue{background:#dbeafe;color:#1d4ed8;}
+    </style>
+    </head><body>
+    <h1>Air Grille & Diffuser Selector</h1>
+    <p class="subtitle">Calculation Report — Generated: ${new Date().toLocaleString()} | Airflow Unit: ${unitLabel}</p>
+    <table>
+      <tr><td class="label">Room Airflow</td><td class="value">${document.getElementById('roomAirflow').value} ${unitLabel}</td></tr>
+      <tr><td class="label">Number of Grilles</td><td class="value">${document.getElementById('numGrilles').value}</td></tr>
+      <tr><td class="label">Ceiling Height</td><td class="value">${document.getElementById('ceilingHeight').value} ${document.getElementById('heightUnit').value === 'm' ? 'm' : 'ft'}</td></tr>
+      <tr><td class="label">Grille Type</td><td class="value"><span class="badge badge-blue">${document.getElementById('grilleType').value}</span></td></tr>
+      <tr><td class="label">Neck Size</td><td class="value">${document.getElementById('resNeck').textContent}</td></tr>
+      <tr><td class="label">Neck Area</td><td class="value">${document.getElementById('resNeckArea').textContent}</td></tr>
+      <tr><td class="label">Free Area %</td><td class="value">${document.getElementById('resFreePct').textContent}</td></tr>
+      <tr><td class="label">Face Velocity</td><td class="value">${document.getElementById('resFaceVel').textContent}</td></tr>
+      <tr><td class="label">Neck Velocity</td><td class="value">${document.getElementById('resNeckVel').textContent}</td></tr>
+      <tr><td class="label">Throw (T50)</td><td class="value">${document.getElementById('resThrow').textContent}</td></tr>
+      <tr><td class="label">NC Level</td><td class="value">${document.getElementById('resNC').textContent}</td></tr>
+      <tr><td class="label">Aspect Ratio</td><td class="value">${document.getElementById('resAspect').textContent}</td></tr>
+      <tr><td class="label">Velocity Status</td><td class="value">${document.getElementById('resVelStatus').textContent}</td></tr>
+    </table>
+    <div class="footer">Based on typical manufacturer performance data. For preliminary design purposes only.</div>
+    <script>window.print();<\/script>
+    </body></html>
+  `);
+}
+
+// Auto-calculate on load
+window.addEventListener('load', () => {
+  updateGrilleInfo();
+  calculate();
+});
+
+// Handle window resize for chart
+window.addEventListener('resize', () => {
+  if (document.getElementById('chartPanel').style.display !== 'none') {
+    calculate();
+  }
+});
+</script>
+
+</body>
+</html>
+
